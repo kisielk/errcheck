@@ -137,10 +137,13 @@ If a regex is provided for a package `pkg` via `-ignore`, and `pkg` also appears
 in the list of packages passed to `-ignorepkg`, the latter takes precedence;
 that is, all functions within `pkg` will be ignored.
 
-Note that by default the `fmt` package is ignored entirely, unless a regex is
-specified for it. To disable this, specify a regex that matches nothing:
+There is no default `-ignore` entry for any package. The only `fmt` calls
+skipped without a flag are the ones named in the built-in exclude list, such as
+`fmt.Print`, `fmt.Printf`, and `fmt.Fprint`/`Fprintf`/`Fprintln` to a
+`bytes.Buffer`, a `strings.Builder`, `os.Stdout` or `os.Stderr`. Everything
+else, including `fmt.Errorf`, is checked. To ignore the whole package:
 
-    errcheck -ignore 'fmt:a^' path/to/package
+    errcheck -ignore 'fmt:.*' path/to/package
 
 The `-ignoretests` flag disables checking of `_test.go` files. It takes
 no arguments.
