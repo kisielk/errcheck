@@ -30,6 +30,7 @@ func c() int {
 func rec() {
 	defer func() {
 		recover()     // want "unchecked error"
+		(recover)()   // want "unchecked error"
 		_ = recover() // ok, assigned to blank
 	}()
 	defer recover() // want "unchecked error"

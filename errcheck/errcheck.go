@@ -487,7 +487,7 @@ func (v *visitor) callReturnsError(call *ast.CallExpr) bool {
 
 // isRecover returns true if the given CallExpr is a call to the built-in recover() function.
 func (v *visitor) isRecover(call *ast.CallExpr) bool {
-	if fun, ok := call.Fun.(*ast.Ident); ok {
+	if fun, ok := ast.Unparen(call.Fun).(*ast.Ident); ok {
 		if _, ok := v.typesInfo.Uses[fun].(*types.Builtin); ok {
 			return fun.Name == "recover"
 		}
