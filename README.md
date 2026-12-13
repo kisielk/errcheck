@@ -4,8 +4,27 @@ errcheck finds silently ignored errors in Go code.
 
 ![errcheck](https://github.com/kisielk/errcheck/workflows/errcheck/badge.svg)
 
-For all callables that are not in the excluded list, all returned errors must
-be either assigned to a variable or explicitly discarded by being assigned to `_`.
+For calls outside the exclude list, errcheck reports errors that are
+neither assigned nor returned to the caller. These three functions
+illustrate the difference.
+
+```go
+func cleanup(path string) {
+    os.Remove(path)
+}
+
+func cleanupChecked(path string) error {
+    return os.Remove(path)
+}
+
+func cleanupBestEffort(path string) {
+    _ = os.Remove(path)
+}
+```
+
+By default, errcheck reports only the call in `cleanup`. The second
+function returns the error to its caller, and the third explicitly
+discards it. Run `errcheck -blank ./...` to report the third call as well.
 
 Please note that errcheck does not do any further analysis on assigned errors.
 
