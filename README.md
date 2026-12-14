@@ -9,7 +9,7 @@ neither assigned nor returned to the caller.
 
 ```go
 func cleanup(path string) {
-    // Reported by default because the error is ignored.
+    // Reported by default because the error is implicitly discarded.
     os.Remove(path)
 }
 
