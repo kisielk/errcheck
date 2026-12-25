@@ -81,4 +81,21 @@ func testChannels() {
 		_ = ok
 	default:
 	}
+
+	// Ranges over channels of errors
+	for range errChan { // UNCHECKED
+	}
+	for range customErrChan { // UNCHECKED
+	}
+	for range ptrErrChan { // UNCHECKED
+	}
+	for _ = range errChan { // BLANK
+	}
+	for err := range errChan {
+		_ = err
+	}
+	for _ = range intChan {
+	}
+	for range intChan {
+	}
 }

@@ -705,6 +705,11 @@ func (v *visitor) checkRangeStmt(stmt *ast.RangeStmt) {
 		return
 	}
 
+	if ch, ok := t.Underlying().(*types.Chan); ok {
+		v.checkRangeOverChannel(stmt, ch)
+		return
+	}
+
 	sig, ok := t.Underlying().(*types.Signature)
 	if !ok {
 		return
@@ -771,4 +776,30 @@ func (v *visitor) checkRangeStmt(stmt *ast.RangeStmt) {
 	for _, pos := range positions {
 		v.addErrorAtPosition(pos, call)
 	}
+}
+
+// checkRangeOverChannel reports a range statement over a channel of errors
+// when the error the channel yields is not assigned, the same way a
+// standalone receive of the same channel is reported.
+func (v *visitor) checkRangeOverChannel(stmt *ast.RangeStmt, ch *types.Chan) {
+	if !isErrorType(ch.Elem()) {
+		return
+	}
+
+	var pos token.Pos
+	switch {
+	case stmt.Key == nil:
+		// "for range ch" discards every error the channel yields.
+		pos = stmt.Pos()
+	case v.checkBlankAssignments && isBlankIdent(stmt.Key):
+		pos = stmt.Key.Pos()
+	default:
+		return
+	}
+
+	call := unwrapCall(stmt.X)
+	if call != nil && v.ignoreCall(call) {
+		return
+	}
+	v.addErrorAtPosition(pos, call)
 }
