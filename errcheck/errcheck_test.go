@@ -179,8 +179,14 @@ func TestBlank(t *testing.T) {
 	test(t, CheckBlank)
 }
 
+// TestAsserts is like TestUnchecked but also ensures unchecked type
+// assertions are caught, including assertions whose ok result is assigned
+// to the blank identifier, without enabling blank assignment checks.
+func TestAsserts(t *testing.T) {
+	test(t, CheckAsserts)
+}
+
 func TestAll(t *testing.T) {
-	// TODO: CheckAsserts should work independently of CheckBlank
 	test(t, CheckAsserts|CheckBlank)
 }
 

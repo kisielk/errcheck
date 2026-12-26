@@ -620,8 +620,11 @@ func (v *visitor) checkAssignment(lhs, rhs []ast.Expr) (followed bool) {
 			if len(lhs) < 2 {
 				// assertion result not read
 				v.addErrorAtPosition(expr.Pos(), nil)
-			} else if v.checkBlankAssignments && isBlankIdent(lhs[1]) {
-				// assertion result ignored
+			} else if isBlankIdent(lhs[1]) {
+				// The ok result is ignored. This is an unchecked
+				// assertion, so it is reported whenever type
+				// assertions are checked, whether or not blank
+				// assignments are checked as well.
 				v.addErrorAtPosition(lhs[1].Pos(), nil)
 			}
 			return false
